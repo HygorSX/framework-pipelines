@@ -1,0 +1,35 @@
+---
+services:
+  mysql:
+    image: mysql:latest
+    container_name: origin-mysql
+    restart: always
+    environment:
+      - MYSQL_DATABASE=origin-mysql-db
+      - MYSQL_ROOT_PASSWORD=${MYSQL_PASSWORD}
+    ports: [3306:3306]
+    volumes: [mysql-volume:/var/lib/mysql]
+  minio:
+    image: minio/minio:RELEASE.2025-07-23T15-54-02Z
+    container_name: minio-s3
+    restart: always
+    environment:
+      - MINIO_ROOT_USER=${MINIO_ROOT_USER}
+      - MINIO_ROOT_PASSWORD=${MINIO_ROOT_PASSWORD}
+    ports: [9000:9000, 9001:9001]
+    volumes: [minio-volume:/data]
+    command: server /data --console-address ":9001"
+  postgres:
+    image: postgres:17
+    container_name: destination-postgres
+    restart: always
+    environment:
+      POSTGRES_DB: destination-postgres-db
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports: [5432:5432]
+    volumes: [postgres-volume:/var/lib/postgresql/data]
+volumes:
+  mysql-volume:
+  minio-volume:
+  postgres-volume:
