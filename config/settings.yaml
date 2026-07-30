@@ -1,0 +1,17 @@
+---
+datasources:
+  - name: origin
+    type: mysql
+    host: localhost
+    port: 3306
+    dataset: origin-mysql-db
+    user: root
+    password: mysql_pswrd
+    tables: [yellow_trip]
+spark:
+  driver_memory: 4g
+  shuffle_partitions: 4
+  storage:
+    endpoint: http://localhost:9000
+    access_key: minio_user
+    secret_key: minio_pswrd
