@@ -1,0 +1,75 @@
+[project]
+name = "pipeline-etl"
+version = "0.1.0"
+description = ""
+authors = [
+    {name = "Your Name",email = "you@example.com"}
+]
+readme = "README.md"
+requires-python = ">=3.13, < 4.0"
+dependencies = [
+    "pyspark (>=4.0.0,<4.1.0)",
+    "pyyaml (>=6.0.3,<7.0.0)"
+]
+
+[tool.poetry]
+package-mode = false
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"
+
+[dependency-groups]
+dev = [
+    "ruff (>=0.15.22,<0.16.0)",
+    "pytest (>=9.1.1,<10.0.0)",
+    "pytest-cov (>=7.1.0,<8.0.0)",
+    "taskipy (>=1.14.1,<2.0.0)",
+    "yamlfix (>=1.19.1,<2.0.0)",
+    "duckdb (>=1.5.4,<2.0.0)",
+]
+
+[tool.ruff]
+line-length = 79
+
+[tool.ruff.lint]
+preview = true
+select = [
+    'I',    # isort — ordenação de imports
+    'F',    # pyflakes — erros básicos (variáveis não usadas, etc.)
+    'E',    # pycodestyle errors
+    'W',    # pycodestyle warnings
+    'PL',   # pylint — boas práticas gerais
+    'PT',   # flake8-pytest-style
+    'UP',   # pyupgrade — moderniza sintaxe Python
+    'C90',  # mccabe — complexidade ciclomática
+    'B',    # flake8-bugbear — erros de lógica e armadilhas comuns
+    'SIM',  # flake8-simplify — simplificações de código
+    'RUF',  # regras específicas do Ruff
+    'ANN',  # flake8-annotations — exige anotações de tipo
+]
+ignore = [
+    'missing-type-self',  # ignora 'self' sem anotação (padrão aceito)
+    'missing-type-cls',  # ignora 'cls' sem anotação (padrão aceito)
+]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 10
+
+[tool.ruff.format]
+preview = true
+quote-style = 'single'
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+addopts = '-p no:warnings'
+
+[tool.taskipy.tasks]
+lint = 'ruff check'
+pre_format = 'ruff check --fix'
+format = 'ruff format'
+format_yaml = 'yamlfix .'
+run = 'fastapi dev src/main.py'
+pre_test = 'task lint'
+test = 'pytest -s -x --cov=pipeline_etl -vv'
+post_test = 'coverage html'
